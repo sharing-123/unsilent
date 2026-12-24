@@ -24,7 +24,7 @@
 ## Quick start
 
 ```bash
-pip install git+https://github.com/sharing-123/unsilent
+pip install unsilent
 ```
 
 ```python

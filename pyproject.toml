@@ -40,7 +40,6 @@ exclude = ["/assets", "/docs", "/showcase", "/.github"]
 content-type = "text/markdown"
 fragments = [{ path = "README.md" }]
 substitutions = [
-  { pattern = 'pip install git\+https://github.com/sharing-123/unsilent', replacement = 'pip install unsilent' },
   { pattern = '(?s)```mermaid.*?```\n\n', replacement = '' },
   { pattern = 'assets/(\w+)\.webp', replacement = 'assets/pypi/\1.jpg' },
   { pattern = """src=(["'])(?!https?:)""", replacement = 'src=\1https://github.com/sharing-123/unsilent/raw/main/' },
