@@ -1,0 +1,56 @@
+:root { --ink: #050813; --velvet: #0b1126; --ivory: #f7f2e8; --muted: #a8afc4; --gold: #e9c583; --lost: #ff6478; --mint: #8fb2ff; }
+* { box-sizing: border-box; }
+html { background: var(--ink); color: var(--ivory); font: 400 17px/1.55 "Instrument Sans", sans-serif; }
+body { margin: 0; overflow-x: clip; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#frame { position: fixed; inset: 14px; border: 1px solid #e9c58340; pointer-events: none; }
+#frame::before, #frame::after { content: ""; position: absolute; width: 64px; height: 64px; border: solid var(--gold); }
+#frame::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; }
+#frame::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
+header { position: fixed; inset: 40px auto 40px 64px; display: flex; flex-direction: column; justify-content: space-between; z-index: 3; pointer-events: none; }
+header a { pointer-events: auto; }
+body.right header { left: calc(59vw); }
+header a { font: 400 28px Fraunces, serif; color: var(--ivory); text-decoration: none; }
+em { font-style: italic; color: var(--gold); }
+header code { color: var(--muted); font: 400 16px "JetBrains Mono", monospace; }
+#panel { position: fixed; top: 0; bottom: 0; width: 41vw; padding: 0 0 0 64px; display: flex; flex-direction: column; justify-content: center; z-index: 2; pointer-events: none; }
+#panel.right { right: 0; padding: 0 64px 0 0; }
+#panel.left { left: 0; }
+h2 { font: 300 clamp(30px, 3.7vw, 64px)/1.06 Fraunces, serif; letter-spacing: -0.018em; margin: 0 0 20px; text-wrap: balance; }
+#panel p { margin: 0 0 18px; color: #d6dae7; max-width: 27em; font-size: clamp(16px, 1.56vw, 25px); line-height: 1.5; }
+#panel code { font: 500 0.88em "JetBrains Mono", monospace; color: var(--gold); }
+.pair { display: flex; gap: 38px; margin-top: 8px; }
+.pair b { display: block; font: 300 clamp(34px, 3.5vw, 58px)/1.1 Fraunces, serif; font-variant-numeric: tabular-nums; }
+.pair span { color: var(--muted); font-size: clamp(14px, 1.33vw, 21px); }
+.envs { list-style: none; margin: 4px 0 0; padding: 0; font-size: clamp(13px, 1.25vw, 20px); color: #cdd2e2; line-height: 1.75; }
+.envs.row { display: flex; gap: 26px; }
+.envs i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 12px; }
+.lost { color: var(--lost); } .gold { color: var(--gold); } .mint { color: var(--mint); }
+pre { margin: 0; font: 400 clamp(11px, 0.985vw, 17px)/1.62 "JetBrains Mono", monospace; white-space: pre-wrap; color: #d2d7e6; }
+.sheet { background: #080d1fe0; border: 1px solid #e9c58338; border-radius: 10px; padding: 22px 26px; }
+#panel.wide { width: 65vw; padding-left: 40px; }
+body.wide header { display: none; }
+.caret { background: var(--gold); color: transparent; }
+#tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+#tags .t { position: absolute; left: 0; top: 0; font: 500 19px "Instrument Sans", sans-serif; white-space: nowrap; color: var(--ivory); text-shadow: 0 0 12px #000, 0 0 4px #000; }
+#tags .big { font: 400 32px Fraunces, serif; }
+#tags .mono { font: 500 19px "JetBrains Mono", monospace; color: var(--gold); }
+#tags .lost { color: #ff8c9b; } #tags .gold { color: var(--gold); }
+/* the banner recording */
+body.banner header, body.banner .deck { display: none; }
+body.banner #panel { width: 100%; left: 0; padding: 0; justify-content: flex-end; align-items: center; text-align: center; padding-bottom: 34px; background: linear-gradient(#05081300 52%, #050813d9 84%); }
+body.banner h1 { font: 300 104px/1 Fraunces, serif; letter-spacing: -0.03em; margin: 0 0 8px; }
+body.banner #panel p { font-size: 21px; max-width: none; margin: 0; color: #e2e5ee; }
+/* the gallery stills */
+body.still #panel { width: 51vw; }
+body.still #panel p { font-size: 19px; }
+body.still h2 { font: 500 29px "JetBrains Mono", monospace; letter-spacing: 0; color: var(--gold); margin-bottom: 14px; }
+body.still header { display: none; }
+@media (max-width: 820px) {
+  html { font-size: 16px; }
+  header, body.right header { inset: 32px auto auto 30px; } header code { display: none; }
+  #panel, #panel.right { left: 0; right: 0; width: 100%; padding: 0 30px 40px; justify-content: flex-end; background: linear-gradient(#05081300 46%, #050813e6 68%); }
+  h2 { font-size: 31px; } .sheet { padding: 14px 16px; } pre { font-size: 10.5px; }
+  #tags .t, #tags .mono { font-size: 13px; } #tags .big { font-size: 20px; }
+  #panel.wide { width: 100%; padding: 0 22px 30px; }
+}

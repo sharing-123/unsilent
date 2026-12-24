@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "unsilent"
 version = "0.2.0"
 description = "Reports what pandas, SciPy, statsmodels and scikit-learn did to your data without telling you."
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = []
@@ -28,6 +28,19 @@ Changelog = "https://github.com/sharing-123/unsilent/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest", "pytest-xdist", "pandas>=2.2", "scipy", "statsmodels", "scikit-learn", "ipython"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/assets", "/docs", "/showcase", "/.github"]
+
+# PyPI cannot resolve relative links, so they are made absolute at build time.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+substitutions = [
+  { pattern = """src=(["'])(?!https?:)""", replacement = 'src=\1https://github.com/sharing-123/unsilent/raw/main/' },
+  { pattern = """href=(["'])(?!https?:|#)""", replacement = 'href=\1https://github.com/sharing-123/unsilent/blob/main/' },
+  { pattern = '\]\((?!https?:|#)', replacement = '](https://github.com/sharing-123/unsilent/blob/main/' },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

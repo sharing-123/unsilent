@@ -1,22 +1,60 @@
-# unsilent
+<p align="center"><img src="assets/banner.webp" width="100%" alt="unsilent. Your data libraries make decisions without telling you. This one tells you."></p>
 
-**Your data libraries make decisions without telling you. unsilent tells you.**
+<p align="center">
+  <a href="#sixteen-defaults-worth-arguing-about"><img src="https://img.shields.io/badge/Silent_defaults-16_surfaced-e9c583?style=for-the-badge&labelColor=050813" alt="Silent defaults 16 surfaced"></a>
+  <a href="#a-memory-guard-that-counts-first"><img src="https://img.shields.io/badge/Merge_sizing-400_of_400_exact-2446a8?style=for-the-badge&labelColor=050813" alt="Merge sizing 400 of 400 exact"></a>
+  <a href="https://github.com/sharing-123/unsilent/actions/runs/51567367408"><img src="https://img.shields.io/badge/CI-2%2C248_runs_passing-1b2650?style=for-the-badge&labelColor=050813&logo=githubactions&logoColor=e9c583" alt="CI 2,248 runs passing"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11_to_3.14-26315c?style=for-the-badge&labelColor=050813&logo=python&logoColor=e9c583" alt="Python 3.11 to 3.14"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Dependencies-none-7a5c2c?style=for-the-badge&labelColor=050813" alt="Dependencies none"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1b2650?style=for-the-badge&labelColor=050813" alt="License MIT"></a>
+  <a href="docs/"><img src="https://img.shields.io/badge/WebGL-three.js-3a1a2c?style=for-the-badge&labelColor=050813&logo=threedotjs&logoColor=e9c583" alt="WebGL three.js"></a>
+</p>
 
-One import gives pandas, SciPy, statsmodels and scikit-learn three things they lack:
+<h1 align="center">unsilent</h1>
 
-1. **Silent decisions, reported.** Dropped rows, default penalties, guessed dates.
-2. **Errors that point at your data.** Which rows, which values, and a fix that was tested on them.
-3. **A memory guard.** A merge that cannot fit in RAM is stopped before it takes your session down.
+<p align="center"><em>One import that makes pandas, SciPy, statsmodels and scikit-learn account for what they did to your data.</em></p>
 
-Add one line at the top of a script or notebook:
+<p align="center">
+  <a href="#the-premise">Premise</a> &nbsp;·&nbsp; <a href="#in-practice">In practice</a> &nbsp;·&nbsp; <a href="#errors-that-finish-the-inspection">Errors</a> &nbsp;·&nbsp; <a href="#a-memory-guard-that-counts-first">Memory</a> &nbsp;·&nbsp; <a href="#sixteen-defaults-worth-arguing-about">Defaults</a> &nbsp;·&nbsp; <a href="#evidence">Evidence</a> &nbsp;·&nbsp; <a href="#limits">Limits</a>
+</p>
+
+<p align="center"><img src="assets/stats.svg" width="100%" alt="16 silent defaults surfaced, 400 of 400 merge sizes predicted exactly, 2,248 test runs with none failing, no dependencies"></p>
+
+<p align="center"><a href="docs/"><img src="assets/journey.webp" width="100%" alt="A continuous pass through every scene"></a></p>
+<p align="center"><sub><em>Figure 1. The whole argument in one pass. Every bead, slab and column is driven by the measurements in <a href='docs/evidence.json'>evidence.json</a>.</em></sub></p>
+
+```bash
+pip install git+https://github.com/sharing-123/unsilent
+```
 
 ```python
 import unsilent.auto
 ```
 
-## 1. Silent decisions, reported
+That is the entire integration. Put it above your other imports.
 
-Running [`examples/sales.py`](https://github.com/sharing-123/unsilent/blob/main/examples/sales.py) prints:
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## The premise
+
+The expensive mistakes in data work seldom raise an exception. A `groupby` discards the rows whose key is missing. A merge fans out on a duplicated key. A date parser settles on American order because nothing contradicted it. Each is defensible, and each is invisible at the moment it matters.
+
+<p align="center"><a href="docs/"><img src="assets/groupby.webp" width="100%" alt="1,000 orders fall through a groupby and 130 are left out"></a></p>
+<p align="center"><sub><em>Figure 2. 1,000 synthetic orders pass through <code>groupby('city')</code>. The 130 without a city never reach the table, and 13% of revenue goes with them. unsilent recovers the count.</em></sub></p>
+
+unsilent runs the original function untouched, inspects what it did, and speaks only when a default altered the outcome. A `groupby` on a complete key says nothing.
+
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## In practice
+
+<p align="center"><a href="docs/"><img src="assets/report.webp" width="100%" alt="The report printed for examples/sales.py"></a></p>
+<p align="center"><sub><em>Figure 3. The verbatim report for <a href='examples/sales.py'>examples/sales.py</a>, a script that finishes without a single warning.</em></sub></p>
+
+In a script, the report goes to stderr on exit. In a notebook, it follows the cell that caused it.
+
+<details>
+<summary>The same report as text</summary>
 
 ```
 unsilent: 4 things your libraries did without telling you
@@ -38,12 +76,16 @@ unsilent: 4 things your libraries did without telling you
     Fix: pass missing="drop" to accept this, or missing="raise"
 ```
 
-No error was raised in that script. Without unsilent you would not know.
+</details>
 
-## 2. Errors that point at your data
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
-pandas stops at the first bad value. unsilent adds the rest to the same exception
-([`examples/errors.py`](https://github.com/sharing-123/unsilent/blob/main/examples/errors.py)):
+## Errors that finish the inspection
+
+pandas stops at the first value it cannot parse, so you repair one, rerun, and meet the next. unsilent examines the whole column and attaches what it finds to the same exception.
+
+<p align="center"><a href="docs/"><img src="assets/errors.webp" width="100%" alt="Four values, of which pandas names one and unsilent finds three"></a></p>
+<p align="center"><sub><em>Figure 4. pandas names <code>'1,200'</code> and stops. The remaining rows are inspected, and the proposed fix is executed before it is suggested.</em></sub></p>
 
 ```
 ValueError: could not convert string to float: '1,200'
@@ -56,57 +98,107 @@ Becomes missing: 'n/a'.
 Fix, tested on this data: pd.to_numeric(s.astype("string").str.replace(r"[$,]", "", regex=True), errors="coerce")
 ```
 
-The exception keeps its type and message, so `except ValueError` still works. The note appears in
-tracebacks, notebooks, pytest and logs. It also covers misspelled columns, merge keys of different
-types, failed `validate=`, dates that do not fit the format, broken lines and encodings in `read_csv`,
-and missing values or text passed to a scikit-learn model.
+The exception keeps its type and its message, so existing `except ValueError` blocks behave as before. The same treatment covers misspelled columns, merge keys of different types, failed `validate=`, dates that contradict their format, broken lines and encodings in `read_csv`, and missing or textual values handed to a scikit-learn estimator.
 
-## 3. A memory guard
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
-([`examples/memory.py`](https://github.com/sharing-123/unsilent/blob/main/examples/memory.py))
+## A memory guard that counts first
+
+A placeholder such as `"unknown"` on both sides of a join is enough to exhaust any machine. The row count of a merge can be known in advance from its keys, so unsilent works it out before pandas allocates anything.
+
+<p align="center"><a href="docs/"><img src="assets/memory.webp" width="100%" alt="A 2.6 TB merge drawn to scale beside the memory that is free"></a></p>
+<p align="center"><sub><em>Figure 5. Volumes are to scale, rounded to whole cells. The gold cell is the memory that was free; the lattice is what the merge would have required.</em></sub></p>
 
 ```
-unsilent.memory.MemoryGuardError: This merge was stopped before it ran: it would make 90,000,000,001 rows, about 2.6 TB, and 12 GB of memory is free.
+unsilent.memory.MemoryGuardError: This merge was stopped before it ran: it would make 90,000,000,001 rows, about 2.6 TB, and 19 GB of memory is free.
 Keys that create the most rows:
   'unknown': 300,000 left x 300,000 right = 90,000,000,000 rows
 Fix: remove repeated keys on one side (drop_duplicates or groupby), or add another key column
 To run it anyway: with unsilent.allow_large(): ...
 ```
 
-It covers `merge`, `join`, `pivot`, `pivot_table`, `get_dummies` and `read_csv`. Merge row counts are
-computed exactly from the keys. A call is stopped only when the result alone is larger than the
-memory that is free, so a call that is let through can still run out during its own work.
+The guard covers `merge`, `join`, `pivot`, `pivot_table`, `get_dummies` and `read_csv`. It intervenes only when the result alone would exceed free memory, so a call it admits can still run out while working.
 
-## How it behaves
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
-- **Your results do not change.** The original function runs with your own arguments and its result is returned untouched. The one exception is the memory guard, which raises `MemoryGuardError` (a `MemoryError`) instead of starting a call that cannot fit.
-- **It reports effects, not style.** `groupby` on a column with no missing keys says nothing.
-- **It skips library internals.** Only calls made by your code are reported, once per line.
-- **It has no dependencies** and does not import pandas or scikit-learn for you.
-- In a script the report goes to stderr at exit; in a notebook it follows each cell.
+## Sixteen defaults worth arguing about
 
-## What it reports
+<p align="center"><a href="docs/"><img src="assets/sixteen.webp" width="100%" alt="Sixteen rules in orbit, each with its default and explicit result"></a></p>
+<p align="center"><sub><em>Figure 6. Sixteen rules, each with the number you get by default and the number you get once the choice is explicit.</em></sub></p>
 
-| Rule | What happened silently |
-|---|---|
-| `groupby_null_keys` | rows with a missing key were left out |
-| `value_counts_nulls` | missing values were not counted |
-| `merge_null_keys` | missing keys matched each other, unlike in SQL |
-| `merge_many_to_many` | keys repeated on both sides multiplied rows |
-| `all_missing_sum` | the sum of nothing but missing values became 0 |
-| `corr_pairwise` | each correlation used a different set of rows |
-| `pivot_table_mean` | duplicate rows were averaged by default |
-| `coerced_to_missing` | `errors="coerce"` turned real values into missing |
-| `ambiguous_dates` | `03/04/2024` was read as month first |
-| `arithmetic_alignment` | Series were matched by label and gained missing values |
-| `ttest_equal_var` | equal variance was assumed, and it changes the p-value |
-| `chi2_yates` | Yates' correction was applied, and it changes the p-value |
-| `statsmodels_missing` | a formula model dropped rows with missing values |
-| `ols_no_intercept` | `OLS` was fitted without an intercept |
-| `logistic_l2` | default regularization shrank the coefficients |
-| `hgb_holdout` | gradient boosting held out rows for early stopping |
+None of these defaults is a bug, and some are the better choice; statisticians still disagree about Yates' correction. The point is that the choice should be yours. In every card, ruby is the default and gold is the explicit alternative, measured on seeded synthetic data.
 
-## API
+<table>
+<tr><td width="50%" valign="top"><img src="assets/stills/groupby_null_keys.jpg" alt="Rows with a missing key are excluded"><br><sub><strong>01 · Rows with a missing key are excluded</strong><br><code>groupby_null_keys</code> · total revenue: 85,751 by default, 98,400 made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/value_counts_nulls.jpg" alt="Missing values go uncounted"><br><sub><strong>02 · Missing values go uncounted</strong><br><code>value_counts_nulls</code> · orders counted: 870 by default, 1,000 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/merge_null_keys.jpg" alt="Missing keys match each other"><br><sub><strong>03 · Missing keys match each other</strong><br><code>merge_null_keys</code> · rows after the merge: 1,120 by default, 940 made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/merge_many_to_many.jpg" alt="Duplicate keys inflate the total"><br><sub><strong>04 · Duplicate keys inflate the total</strong><br><code>merge_many_to_many</code> · total revenue: 148,866 by default, 98,400 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/all_missing_sum.jpg" alt="Nothing adds up to zero"><br><sub><strong>05 · Nothing adds up to zero</strong><br><code>all_missing_sum</code> · sum of 30 missing readings: 0.0 by default, nan made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/corr_pairwise.jpg" alt="Each correlation has its own sample"><br><sub><strong>06 · Each correlation has its own sample</strong><br><code>corr_pairwise</code> · r of dose and response: 0.25 by default, 0.22 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/pivot_table_mean.jpg" alt="Duplicates are averaged, not summed"><br><sub><strong>07 · Duplicates are averaged, not summed</strong><br><code>pivot_table_mean</code> · revenue, Bandung: 98 by default, 27,053 made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/coerced_to_missing.jpg" alt="Valid prices become NaN"><br><sub><strong>08 · Valid prices become NaN</strong><br><code>coerced_to_missing</code> · sum of the prices: 309,620 by default, 1,019,426 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/ambiguous_dates.jpg" alt="April is read as March"><br><sub><strong>09 · April is read as March</strong><br><code>ambiguous_dates</code> · '03/04/2024' means: 04 Mar by default, 03 Apr made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/arithmetic_alignment.jpg" alt="Series align on labels, not position"><br><sub><strong>10 · Series align on labels, not position</strong><br><code>arithmetic_alignment</code> · usable rows of 1,000: 750 by default, 1,000 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/ttest_equal_var.jpg" alt="Equal variance is assumed"><br><sub><strong>11 · Equal variance is assumed</strong><br><code>ttest_equal_var</code> · p value: 0.017 by default, 0.145 made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/chi2_yates.jpg" alt="A continuity correction is applied"><br><sub><strong>12 · A continuity correction is applied</strong><br><code>chi2_yates</code> · p value: 0.045 by default, 0.019 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/statsmodels_missing.jpg" alt="Incomplete rows leave the model"><br><sub><strong>13 · Incomplete rows leave the model</strong><br><code>statsmodels_missing</code> · rows in the model, of 500: 320 by default, error made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/ols_no_intercept.jpg" alt="The line is forced through the origin"><br><sub><strong>14 · The line is forced through the origin</strong><br><code>ols_no_intercept</code> · price per extra m²: 5.47 by default, 1.94 made explicit</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="assets/stills/logistic_l2.jpg" alt="Coefficients are shrunk by default"><br><sub><strong>15 · Coefficients are shrunk by default</strong><br><code>logistic_l2</code> · coefficient (true value 6): 3.04 by default, 6.82 made explicit</sub></td><td width="50%" valign="top"><img src="assets/stills/hgb_holdout.jpg" alt="A tenth of the data is held out"><br><sub><strong>16 · A tenth of the data is held out</strong><br><code>hgb_holdout</code> · rows used for training: 10,800 by default, 12,000 made explicit</sub></td></tr>
+</table>
+
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## Evidence
+
+### Predicted against returned
+
+<p align="center"><a href="docs/"><img src="assets/exact.webp" width="100%" alt="400 merges on the diagonal of predicted and returned rows"></a></p>
+<p align="center"><sub><em>Figure 7. 400 merges with random keys, sizes and join types, on logarithmic axes. All 400 predictions match the returned row count exactly.</em></sub></p>
+
+### One bead per passing test
+
+<p align="center"><a href="docs/"><img src="assets/proof.webp" width="100%" alt="2,248 beads in eight rings"></a></p>
+<p align="center"><sub><em>Figure 8. 281 tests across 8 environments, from <a href='https://github.com/sharing-123/unsilent/actions/runs/51567367408'>this CI run</a>.</em></sub></p>
+
+| System | Python | pandas | Passed |
+|---|---|---|---|
+| Linux | 3.11 | 2.2 | 281 of 281 |
+| Linux | 3.11 | 3 | 281 of 281 |
+| Linux | 3.12 | 3 | 281 of 281 |
+| Linux | 3.13 | 2.3 | 281 of 281 |
+| Linux | 3.13 | 3 | 281 of 281 |
+| Linux | 3.14 | 3 | 281 of 281 |
+| Windows | 3.13 | 3 | 281 of 281 |
+| macOS | 3.13 | 3 | 281 of 281 |
+
+The suite also runs 99 ordinary and hostile calls with unsilent on and off, and requires the same result, or the same exception, from both.
+
+### Cost
+
+<p align="center"><img src="assets/cost.svg" width="100%" alt="Time with and without unsilent for four operations"></p>
+
+| Operation | Without | With unsilent |
+|---|---|---|
+| df[col] x 5,000 | 11 ms | 12 ms |
+| groupby, 1M rows | 73 ms | 71 ms |
+| merge, 1M x 1k | 148 ms | 236 ms |
+| merge, 1M x 1M | 260 ms | 426 ms |
+
+Medians of nine runs each, alternating, on one Windows laptop with Python 3.12.10 and pandas 2.3.3. Differences of a few milliseconds are noise. Merges bear the real cost, because their keys are examined.
+
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## How it works
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#0b1126', 'primaryTextColor': '#f7f2e8', 'primaryBorderColor': '#e9c583', 'lineColor': '#e9c583'}}}%%
+flowchart LR
+    A[Your call] --> B{Would it fit<br>in memory?}
+    B -- no --> C[MemoryGuardError]
+    B -- yes --> D[Original function,<br>your arguments]
+    D -- raises --> E[Same exception,<br>with a note]
+    D -- returns --> F[Same result,<br>untouched]
+    F --> G{Did a default<br>change it?}
+    G -- yes --> H[One finding<br>per line]
+    G -- no --> I[Silence]
+```
+
+- **Results are never altered.** The guard is the sole exception: it raises `MemoryGuardError`, a subclass of `MemoryError`, in place of a call that cannot fit.
+- **Library internals are ignored.** Only calls made by your own code are reported.
+- **Nothing is imported on your behalf.** Patches are applied when you import pandas or scikit-learn yourself.
 
 ```python
 import unsilent
@@ -121,33 +213,42 @@ with unsilent.allow_large():   # run something big anyway
     ...
 ```
 
-## Known limits
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## Limits
 
 - **Error notes contain values from your data.** If your logs must not, use `start(errors=False)`.
 - The guard does not see Polars, NumPy, or merges on part of a MultiIndex. On macOS it compares with total memory, not free memory.
-- A merge costs more time, because its keys are checked. See the numbers below.
+- A merge costs more time, because its keys are checked. The figures are under [Cost](#cost).
 - Put the import first. `from scipy.stats import ttest_ind` before unsilent starts is not seen.
-- `read_csv` is not covered: values such as `"NA"` becoming missing, or lost leading zeros, are not reported.
+- The report does not cover `read_csv`: values such as `"NA"` becoming missing, or lost leading zeros, are not reported.
 - NumPy's `np.std` (`ddof=0`, unlike pandas) is not covered. pandas 2 recognises `np.std` by identity, so wrapping it could change results.
 - Warnings that libraries raise from a wrapped function may point at `unsilent/core.py` instead of your line. Python hides `DeprecationWarning` outside `__main__`, so some of those may not show.
 - `ttest_equal_var`, `chi2_yates` and `logistic_l2` run the calculation a second time to measure the effect. Logistic refits are skipped above 100,000 cells.
 - A `C=1.0` (or `alpha=1.0`) you wrote yourself in `LogisticRegression` looks the same as the default.
 
-## Cost
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
-Measured on one Windows laptop with pandas 2.3; expect some variation.
+## On a phone
 
-| Operation | Without | With unsilent |
-|---|---|---|
-| `df["col"]` | 1.9 µs | 2.2 µs |
-| merge, 1M x 1k rows | 151 ms | 203 ms |
-| merge, 1M x 1M rows | 266 ms | 725 ms |
+<p align="center"><a href="docs/"><img src="assets/phone.webp" width="300" alt="The WebGL page on a phone"></a></p>
+<p align="center"><sub><em>Figure 9. The same scenes on a narrow screen.</em></sub></p>
 
-## Development
+## Reproduce
 
-```
-pip install -e ".[test]"
-pytest
+The figures come from a WebGL page in [docs/](docs), which you can scroll through locally:
+
+```bash
+python -m http.server 8000 -d docs
 ```
 
-CI runs Python 3.11 to 3.14 with pandas 2.2 to 3 on Linux, Windows and macOS. MIT license.
+| Command | Result |
+|---|---|
+| `python showcase/evidence.py` | reruns every measurement into [docs/evidence.json](docs/evidence.json) |
+| `python showcase/record.py` | films every clip on this page, frame by frame |
+| `python showcase/figures.py` | redraws the SVG figures |
+| `pip install -e ".[test]"`, then `pytest` | runs the test suite |
+
+New rules are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) sets the bar: no finding unless the outcome changed, and no change to the outcome.
+
+Released under the [MIT license](LICENSE).
