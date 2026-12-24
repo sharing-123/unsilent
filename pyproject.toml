@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "unsilent"
-version = "0.2.0"
+version = "0.2.1"
 description = "Reports what pandas, SciPy, statsmodels and scikit-learn did to your data without telling you."
 dynamic = ["readme"]
 requires-python = ">=3.11"
@@ -24,6 +24,8 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/sharing-123/unsilent"
 Issues = "https://github.com/sharing-123/unsilent/issues"
+Showcase = "https://sharing-123.github.io/unsilent/"
+Tutorial = "https://colab.research.google.com/github/sharing-123/unsilent/blob/main/examples/unsilent.ipynb"
 Changelog = "https://github.com/sharing-123/unsilent/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
@@ -32,11 +34,15 @@ test = ["pytest", "pytest-xdist", "pandas>=2.2", "scipy", "statsmodels", "scikit
 [tool.hatch.build.targets.sdist]
 exclude = ["/assets", "/docs", "/showcase", "/.github"]
 
-# PyPI cannot resolve relative links, so they are made absolute at build time.
+# PyPI cannot resolve relative links, draw Mermaid or serve large animations, so the
+# page gets absolute links, no diagram and still images at build time.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 fragments = [{ path = "README.md" }]
 substitutions = [
+  { pattern = 'pip install git\+https://github.com/sharing-123/unsilent', replacement = 'pip install unsilent' },
+  { pattern = '(?s)```mermaid.*?```\n\n', replacement = '' },
+  { pattern = 'assets/(\w+)\.webp', replacement = 'assets/pypi/\1.jpg' },
   { pattern = """src=(["'])(?!https?:)""", replacement = 'src=\1https://github.com/sharing-123/unsilent/raw/main/' },
   { pattern = """href=(["'])(?!https?:|#)""", replacement = 'href=\1https://github.com/sharing-123/unsilent/blob/main/' },
   { pattern = '\]\((?!https?:|#)', replacement = '](https://github.com/sharing-123/unsilent/blob/main/' },

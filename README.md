@@ -12,10 +12,11 @@
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Dependencies-none-7a5c2c?style=for-the-badge&labelColor=050813" alt="Dependencies none"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1b2650?style=for-the-badge&labelColor=050813" alt="License MIT"></a>
   <a href="https://sharing-123.github.io/unsilent/"><img src="https://img.shields.io/badge/Showcase-WebGL-3a1a2c?style=for-the-badge&labelColor=050813&logo=threedotjs&logoColor=e9c583" alt="Showcase WebGL"></a>
+  <a href="https://colab.research.google.com/github/sharing-123/unsilent/blob/main/examples/unsilent.ipynb"><img src="https://img.shields.io/badge/Tutorial-Open_in_Colab-e9c583?style=for-the-badge&labelColor=050813&logo=googlecolab&logoColor=e9c583" alt="Tutorial: open in Colab"></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#what-it-does">What it does</a> &nbsp;·&nbsp; <a href="#sixteen-defaults-worth-arguing-about">Sixteen defaults</a> &nbsp;·&nbsp; <a href="#evidence">Evidence</a> &nbsp;·&nbsp; <a href="#how-it-works">How it works</a> &nbsp;·&nbsp; <a href="#limits">Limits</a> &nbsp;·&nbsp; <a href="https://sharing-123.github.io/unsilent/">Live showcase</a>
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#how-to-use-it">How to use it</a> &nbsp;·&nbsp; <a href="#what-it-does">What it does</a> &nbsp;·&nbsp; <a href="#sixteen-defaults-worth-arguing-about">Sixteen defaults</a> &nbsp;·&nbsp; <a href="#evidence">Evidence</a> &nbsp;·&nbsp; <a href="#how-it-works">How it works</a> &nbsp;·&nbsp; <a href="#limits">Limits</a> &nbsp;·&nbsp; <a href="https://sharing-123.github.io/unsilent/">Live showcase</a>
 </p>
 
 <p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
@@ -32,6 +33,8 @@ import unsilent.auto   # above your other imports
 
 That is the entire integration. In a script, the report goes to stderr on exit. In a notebook, it follows the cell that caused it.
 
+Prefer to try it first? The [tutorial notebook](https://colab.research.google.com/github/sharing-123/unsilent/blob/main/examples/unsilent.ipynb) runs in Google Colab with nothing to install or upload.
+
 <p align="center"><img src="assets/stats.svg" width="100%" alt="16 silent defaults surfaced, 400 of 400 merge sizes predicted exactly, 2,248 test runs with none failing, no dependencies"></p>
 
 <p align="center"><a href="https://sharing-123.github.io/unsilent/"><img src="assets/journey.webp" width="100%" alt="A continuous pass through every scene"></a></p>
@@ -47,6 +50,67 @@ The expensive mistakes in data work seldom raise an exception. A `groupby` disca
 <p align="center"><sub><em>1,000 synthetic orders pass through <code>groupby('city')</code>. The 130 without a city never reach the table, and 13% of revenue goes with them. unsilent recovers the count.</em></sub></p>
 
 unsilent runs the original function untouched, inspects what it did, and speaks only when a default altered the outcome. A `groupby` on a complete key says nothing.
+
+<p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
+
+## How to use it
+
+### 1. Import it first, change nothing else
+
+```python
+import unsilent.auto
+
+import pandas as pd
+
+orders = pd.DataFrame({"city": ["Bandung", None, "Medan"], "revenue": [120, 80, 95]})
+print(orders.groupby("city")["revenue"].sum())
+```
+
+### 2. Read the report
+
+```
+unsilent: 1 thing your libraries did without telling you
+
+  orders.py:6  groupby_null_keys
+    groupby left out 1 of 3 rows because the key is missing ('city').
+    Fix: pass dropna=False to keep them as their own group
+```
+
+Each finding gives the line, the rule, what happened to your data, and the argument that settles it.
+
+### 3. Make the choice explicit
+
+```python
+print(orders.groupby("city", dropna=False)["revenue"].sum())   # keep them
+print(orders.groupby("city", dropna=True)["revenue"].sum())    # or leave them out, on purpose
+```
+
+Either way the report falls silent, because the decision is now yours.
+
+### 4. Hold a pipeline to it
+
+```python
+import unsilent
+
+def test_pipeline_makes_no_silent_decisions():
+    unsilent.start()
+    unsilent.clear()
+    run_pipeline()   # your own code
+    assert not unsilent.findings(), unsilent.report()
+```
+
+### Controls
+
+| Call | Effect |
+|---|---|
+| `import unsilent.auto` | Switches everything on; the same as `unsilent.start()` |
+| `unsilent.start(errors=False)` | Leaves exceptions alone, so no data values reach your logs through them |
+| `unsilent.start(memory=False)` | Never stops a call |
+| `unsilent.findings()` | A list of `Finding(rule, message, fix, file, line)` |
+| `unsilent.report()` | The same as text |
+| `unsilent.clear()` | Forgets what was found so far |
+| `with unsilent.allow_large(): ...` | Lets one oversized call run anyway |
+| `unsilent.stop()` | Puts every original function back |
 
 <p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
@@ -266,21 +330,6 @@ flowchart LR
 - **Results are never altered.** The guard is the sole exception: it raises `MemoryGuardError`, a subclass of `MemoryError`, in place of a call that cannot fit.
 - **Library internals are ignored.** Only calls made by your own code are reported.
 - **Nothing is imported on your behalf.** Patches are applied when you import pandas or scikit-learn yourself.
-
-### Controls
-
-```python
-import unsilent
-
-unsilent.start()      # same as import unsilent.auto
-unsilent.start(errors=False, memory=False)  # only the report
-unsilent.findings()   # list of Finding(rule, message, fix, file, line)
-unsilent.report()     # the same as text
-unsilent.stop()       # puts every original function back
-
-with unsilent.allow_large():   # run something big anyway
-    ...
-```
 
 <p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
